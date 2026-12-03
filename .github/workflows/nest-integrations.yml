@@ -1,0 +1,28 @@
+name: Nest integrations
+on:
+  pull_request:
+    paths: ["integrations/**"]
+  push:
+    branches: [main]
+    paths: ["integrations/**"]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install tools
+        run: |
+          printf '{"type":"module","private":true}\n' > package.json
+          npm install --no-audit --no-fund --silent typescript@5.9.3 vitest@3.2.4 @types/node@22
+      - name: Typecheck and test every integration
+        run: |
+          set -e
+          for dir in integrations/*/; do
+            echo "== ${dir}"
+            printf '{"compilerOptions":{"target":"ES2022","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"noEmit":true,"allowImportingTsExtensions":true,"verbatimModuleSyntax":true,"skipLibCheck":true,"types":["node"],"lib":["ES2022","DOM"]},"include":["*.ts"]}\n' > "${dir}tsconfig.json"
+            npx tsc -p "${dir}tsconfig.json" --pretty false
+            npx vitest run "${dir}" --reporter=dot
+          done
