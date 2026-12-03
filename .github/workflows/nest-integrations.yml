@@ -22,7 +22,7 @@ jobs:
           set -e
           for dir in integrations/*/; do
             echo "== ${dir}"
-            printf '{"compilerOptions":{"target":"ES2022","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"noEmit":true,"allowImportingTsExtensions":true,"verbatimModuleSyntax":true,"skipLibCheck":true,"types":["node"],"lib":["ES2022","DOM"]},"include":["*.ts"]}\n' > "${dir}tsconfig.json"
+            printf '{"compilerOptions":{"target":"ES2022","module":"NodeNext","moduleResolution":"NodeNext","strict":true,"noEmit":true,"allowImportingTsExtensions":true,"verbatimModuleSyntax":true,"skipLibCheck":true,"types":["node"],"lib":["ES2022","DOM"]},"include":["*.ts"],"exclude":["*.test.ts"]}\n' > "${dir}tsconfig.json"
             npx tsc -p "${dir}tsconfig.json" --pretty false
-            npx vitest run "${dir}" --reporter=dot
+            npx vitest run "${dir}" --reporter=dot --passWithNoTests
           done

@@ -1,3 +1,4 @@
+import { calendlyGet } from "./client.ts";
 export async function eachPage(token: string, path: string) {
   let next = path;
   const rows = [];
