@@ -17,7 +17,7 @@ export type ClientOptions = {
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function listItems(options: ClientOptions): Promise<Item[] | undefined> {
+export async function listItems(options: ClientOptions): Promise<Item[]> {
   const fetchImpl = options.fetchImpl ?? (globalThis.fetch as unknown as FetchLike);
   const log = options.log ?? (() => undefined);
   const retries = options.retries ?? 2;
@@ -46,7 +46,6 @@ export async function listItems(options: ClientOptions): Promise<Item[] | undefi
     }
     const page = await response.json();
     const pageItems = page.items ?? [];
-    if (pageItems.length === 0 && items.length === 0) return undefined;
     items.push(...pageItems);
     cursor = page.next ?? null;
     if (!cursor) break;
